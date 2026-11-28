@@ -1,0 +1,25 @@
+{
+  "name": "cst336_final_project",
+  "version": "1.0.0",
+  "description": "Users can browse or search grocery items, create shopping lists, and plan meals. ",
+  "homepage": "https://github.com/tykenney-ux/CST336_Final_Project#readme",
+  "bugs": {
+    "url": "https://github.com/tykenney-ux/CST336_Final_Project/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tykenney-ux/CST336_Final_Project.git"
+  },
+  "license": "ISC",
+  "author": "Claudio Bardales, Soma Baz, Tyler Kenney, and Richard Crook",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}
