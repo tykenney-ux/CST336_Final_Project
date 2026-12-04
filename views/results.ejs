@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<%- include('partials/head.ejs') %>
+
+
+    <body>
+        <h1>Allergen Results</h1>
+
+        <main>
+            <p>Results for: <%= searchTerm %>
+            </p>
+            <p>Total results: <%= totalHits %>
+            </p>
+            <p>Page <%= currentPage %> of <%= totalPages %>
+            </p>
+            <ul>
+                <% foods.forEach((food)=> { %>
+                    <li>
+                        <strong>
+                            <%= food.brandName %>
+                                <%= food.description %>
+                        </strong>
+                    </li>
+                    <li>Ingredients:</li>
+                    <ul>
+                        <% food.ingredients.split(',').forEach((ingredient)=> { %>
+                            <li>
+                                <%= ingredient.trim() %>
+                            </li>
+                            <% }); %>
+                    </ul>
+                    <li>Serving Size:
+                        <%= food.servingSize %>
+                            <%= food.servingSizeUnit %>
+                    </li>
+                    <li>Package Weight: <%= food.packageWeight %>
+                    </li>
+                    <li>Nutrients:</li>
+                    <ul>
+                        <% food.foodNutrients.forEach((nutrient)=> { %>
+                            <li>
+                                <%= nutrient.nutrientName %>: <%= nutrient.value %>
+                                        <%= nutrient.unitName %>,
+                                            <%= nutrient.percentDailyValue %>% daily value
+                            </li>
+                            <% }); %>
+                    </ul>
+                    <br>
+                    <% }); %>
+            </ul>
+
+        </main>
+        <nav class="justify-content-center" id="results_nav">
+            <% if (currentPage> 1) { %>
+                <a href="/results?query=<%= searchTerm %>&page=<%= currentPage - 1 %>">Previous</a>
+                <% } %>
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/results?query=<%= searchTerm %>&page=<%= currentPage + 1 %>">Next</a>
+                        <% } %>
+        </nav>
+        <%- include('partials/footer.ejs') %>
+
+    </body>
+
+</html>
