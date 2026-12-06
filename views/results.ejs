@@ -8,7 +8,17 @@
         <h1>Allergen Results</h1>
 
         <main>
-            <p>Results for: <%= searchTerm %>
+            <form action="/search" method="POST" class="mb-4">
+                <div class="input-group input-group-lg">
+                    <input type="search" name="query" class="form-control" placeholder="Search grocery items...">
+
+                    <button class="btn btn-primary" type="submit">
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <p>Showing results for: <%= searchTerm %>
             </p>
             <p>Total results: <%= totalHits %>
             </p>
