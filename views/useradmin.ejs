@@ -55,12 +55,13 @@
                       <td class="user-admin-date"><%= user.created_at ? new Date(user.created_at).toLocaleString() : '—' %></td>
                       <td class="user-admin-date"><%= user.updated_at ? new Date(user.updated_at).toLocaleString() : '—' %></td>
                       <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary p-1" href="/user/<%= user.user_id %>" aria-label="Edit <%= user.username %>" title="Edit user">
+                        <!-- use register to create new users, no update route for now -->
+                        <!-- <a class="btn btn-sm btn-outline-primary p-1" href="/user/<%= user.user_id %>" aria-label="Edit <%= user.username %>" title="Edit user">
                           <i class="bi bi-pencil-square" aria-hidden="true"></i>
                         </a>
                         <a class="btn btn-sm btn-outline-danger p-1" href="/user/delete?user_id=<%= user.user_id %>" aria-label="Delete <%= user.username %>" title="Delete user" onclick="return confirm('Delete this user?');">
                           <i class="bi bi-trash3" aria-hidden="true"></i>
-                        </a>
+                        </a> -->
                       </td>
                     </tr>
                   <% }); %>
