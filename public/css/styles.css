@@ -55,6 +55,29 @@ main {
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
 }
 
+/* Small table adjustments for the user administration page */
+.user-admin-table {
+  min-width: 950px;
+}
+
+.user-admin-notes {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-admin-date {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.empty-users {
+  color: #6c757d !important;
+  padding: 2.5rem 1rem !important;
+  text-align: center;
+}
+
 /* Login and registration pages */
 .auth-page {
   flex: 1;
