@@ -90,6 +90,7 @@ app.post("/login", async (req, res) => {
         }
 
         let user = users[0];
+
         let correctPassword = await bcrypt.compare(
             password,
             user.passwordHash
@@ -151,7 +152,7 @@ app.post("/register", async (req, res) => {
     }
 });
 
-// Logout 
+// Logout
 app.post("/logout", (req, res) => {
     req.session.destroy();
     res.redirect("/login");
