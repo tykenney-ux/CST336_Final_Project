@@ -2,15 +2,30 @@ import express from "express";
 import mysql from "mysql2/promise";
 import fetch from 'node-fetch';
 import 'dotenv/config';
+import bcrypt from "bcryptjs";
+import session from "express-session";
+
 
 const app = express();
 
 app.set("view engine", "ejs");
 app.use(express.static("public"));
-app.use(express.urlencoded({ extended: true }));
+
 
 //for Express to get values using POST method
 app.use(express.urlencoded({ extended: true }));
+
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || "development-secret",
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            maxAge: 24 * 60 * 60 * 1000
+        }
+    })
+);
 
 //setting up database connection pool
 const pool = mysql.createPool({
@@ -60,13 +75,36 @@ app.get("/login", (req, res) => {
 });
 
 // Login form
-app.post("/login", (req, res) => {
-    const { username, password } = req.body;
+app.post("/login", async (req, res) => {
+    let username = req.body.username;
+    let password = req.body.password;
 
-    console.log("Login attempt:", username);
+    try {
+        let [users] = await pool.query(
+            "SELECT * FROM users WHERE username = ?",
+            [username]
+        );
 
-    // Database login logic will go here later
-    res.send(`Login submitted for ${username}`);
+        if (users.length === 0) {
+            return res.send("Username or password is incorrect.");
+        }
+
+        let user = users[0];
+        let correctPassword = await bcrypt.compare(
+            password,
+            user.passwordHash
+        );
+
+        if (!correctPassword) {
+            return res.send("Username or password is incorrect.");
+        }
+
+        req.session.user = user;
+        res.redirect("/");
+    } catch (error) {
+        console.log(error);
+        res.send("Login failed.");
+    }
 });
 
 // Register page
@@ -75,18 +113,48 @@ app.get("/register", (req, res) => {
 });
 
 // Register form
-app.post("/register", (req, res) => {
-    const { username, password, confirmPassword, allergies } = req.body;
+app.post("/register", async (req, res) => {
+    let username = req.body.username;
+    let password = req.body.password;
+    let confirmPassword = req.body.confirmPassword;
+    let allergies = req.body.allergies;
 
     if (password !== confirmPassword) {
-        return res.send("Passwords do not match");
+        return res.send("Passwords do not match.");
     }
 
-    console.log("Register attempt:", username);
-    console.log("Allergies:", allergies);
+    if (!Array.isArray(allergies)) {
+        allergies = allergies ? [allergies] : [];
+    }
 
-    // Database registration logic will go here later
-    res.send(`Account created for ${username}`);
+    try {
+        let [users] = await pool.query(
+            "SELECT * FROM users WHERE username = ?",
+            [username]
+        );
+
+        if (users.length > 0) {
+            return res.send("Username already exists.");
+        }
+
+        let passwordHash = await bcrypt.hash(password, 10);
+
+        await pool.query(
+            "INSERT INTO users (username, passwordHash, allergies) VALUES (?, ?, ?)",
+            [username, passwordHash, allergies.join(", ")]
+        );
+
+        res.redirect("/login");
+    } catch (error) {
+        console.log(error);
+        res.send("Registration failed.");
+    }
+});
+
+// Logout 
+app.post("/logout", (req, res) => {
+    req.session.destroy();
+    res.redirect("/login");
 });
 
 //incoming pages
