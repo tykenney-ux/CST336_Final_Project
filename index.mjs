@@ -137,11 +137,11 @@ app.get("/meal-plans", (req, res) => {
 });
 
 app.get("/shopping-list", (req, res) => {
-    res.send("Shopping list page coming soon");
+    res.render("shopping-list");
 });
 
 app.get("/profile", (req, res) => {
-    res.send("Profile page coming soon");
+    res.render("profile");
 });
 
 // Admin routes

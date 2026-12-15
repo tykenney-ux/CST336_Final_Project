@@ -273,3 +273,132 @@ main {
   color: #6c757d;
   margin-bottom: 25px;
 }
+
+/* Shopping list page */
+.shopping-page {
+  min-height: 600px;
+  padding: 50px 40px;
+  background-color: #f8f9fa;
+}
+
+.shopping-card {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.shopping-card h1 {
+  color: #212529;
+  font-weight: 700;
+}
+
+.shopping-card p {
+  color: #6c757d;
+}
+
+.shopping-form {
+  display: flex;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.shopping-form input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+}
+
+#shopping-items {
+  padding: 0;
+  list-style: none;
+}
+
+#shopping-items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  margin-bottom: 10px;
+  background-color: #f1f3f5;
+  border-radius: 8px;
+}
+
+.delete-item {
+  border: none;
+  border-radius: 5px;
+  padding: 6px 10px;
+  background-color: #dc3545;
+  color: white;
+}
+
+.delete-item:hover {
+  background-color: #bb2d3b;
+}
+
+@media (max-width: 600px) {
+  .shopping-page {
+    padding: 30px 15px;
+  }
+
+  .shopping-card {
+    padding: 25px 20px;
+  }
+
+  .shopping-form {
+    flex-direction: column;
+  }
+}
+
+/* Profile page */
+.profile-page {
+  min-height: 600px;
+  padding: 50px 40px;
+  background-color: #f8f9fa;
+}
+
+.profile-card {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.profile-icon {
+  text-align: center;
+  font-size: 4rem;
+  color: #198754;
+}
+
+.profile-card h1 {
+  text-align: center;
+  font-weight: 700;
+}
+
+.profile-card > p {
+  text-align: center;
+  color: #6c757d;
+}
+
+.profile-section {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+}
+
+.profile-section h2 {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<%- include('partials/head.ejs') %>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <%- include('partials/navbar.ejs') %>
+
+            <main class="col-md-9 col-lg-10 shopping-page">
+                <div class="shopping-card">
+                    <h1>Shopping List</h1>
+                    <p>Add the food items you need to buy.</p>
+
+                    <form id="shopping-form">
+                        <div class="shopping-form">
+                            <input
+                                id="item-input"
+                                type="text"
+                                placeholder="Enter an item"
+                                required
+                            >
+
+                            <button type="submit" class="btn btn-success">
+                                Add Item
+                            </button>
+                        </div>
+                    </form>
+
+                    <p id="empty-message">Your shopping list is empty.</p>
+                    <ul id="shopping-items"></ul>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <%- include('partials/footer.ejs') %>
+
+    <script src="/js/shopping-list.js"></script>
+</body>
+
+</html>
