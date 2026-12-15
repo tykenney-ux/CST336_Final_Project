@@ -18,16 +18,16 @@
 
             <div class="profile-section">
               <h2>Account Information</h2>
-              <p><strong>Username:</strong> Your username</p>
+              <p><strong>Username:</strong> <%= user.username %></p>
             </div>
 
             <div class="profile-section">
               <h2>Your Allergies</h2>
-              <p>No allergies added yet.</p>
+              <p><strong>Allergies:</strong> <%= user.allergies || "No allergies added yet." %></p>
             </div>
 
             <div class="profile-actions">
-              <button class="btn btn-success">Edit Profile</button>
+              <a href="/update-profile" class="btn btn-success">Edit Profile</a>
 
               <form method="POST" action="/logout">
                 <button type="submit" class="btn btn-danger">Log Out</button>

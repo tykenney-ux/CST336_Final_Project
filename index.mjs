@@ -8,6 +8,7 @@ import session from "express-session";
 
 
 const app = express();
+const PROFILE_ALLERGIES = ["peanuts", "milk", "eggs", "other"];
 
 app.set("view engine", "ejs");
 app.use(express.static("public"));
@@ -212,7 +213,41 @@ app.get("/shopping-list", isAuthenticated, (req, res) => {
 });
 
 app.get("/profile", isAuthenticated, (req, res) => {
-    res.render("profile");
+    res.render("profile", { user: req.session.user });
+});
+
+app.get("/update-profile", isAuthenticated, (req, res) => {
+    res.render("profile-edit", {
+        user: req.session.user,
+        allergyOptions: PROFILE_ALLERGIES
+    });
+});
+
+app.post("/profile", isAuthenticated, async (req, res) => {
+    const submittedAllergies = req.body.allergies;
+    const selectedAllergies = submittedAllergies === undefined
+        ? []
+        : Array.isArray(submittedAllergies)
+            ? submittedAllergies
+            : [submittedAllergies];
+
+    if (selectedAllergies.some(
+        (allergy) => typeof allergy !== "string" || !PROFILE_ALLERGIES.includes(allergy)
+    )) {
+        return res.status(400).send("Invalid allergy selection.");
+    }
+
+    const allergies = [...new Set(selectedAllergies)];
+    const allergiesText = allergies.join(", ");
+
+    try {
+        await updateUserAllergies(req.session.user.user_id, allergiesText);
+        req.session.user.allergies = allergiesText;
+        return res.redirect("/profile");
+    } catch (error) {
+        console.error("Profile allergy update failed:", error);
+        return res.status(500).send("Unable to update profile allergies.");
+    }
 });
 
 // Admin routes
@@ -262,6 +297,29 @@ async function getUsers() {
                FROM users`;
     const [rows] = await pool.query(sql);
     return rows;
+}
+
+async function getUserByUsername(username) {
+    let [users] = await pool.query(
+        "SELECT * FROM users WHERE username = ?",
+        [username]
+    );
+    return users[0];
+}
+
+async function getAllergiesByUsername(username) {
+    let sql = `SELECT allergies
+               FROM users
+               WHERE username = ?`;
+    let [allergies] = await pool.query(sql, [username]);
+    return allergies[0]?.allergies || [];
+}
+
+async function updateUserAllergies(userId, allergies) {
+    const sql = `UPDATE users
+                 SET allergies = ?
+                 WHERE user_id = ?`;
+    await pool.query(sql, [allergies, userId]);
 }
 
 // DB Test

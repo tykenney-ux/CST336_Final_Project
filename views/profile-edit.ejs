@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <%- include('partials/head.ejs') %>
+
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <%- include('partials/navbar.ejs') %>
+
+        <main class="col-md-9 col-lg-10 profile-page">
+          <div class="profile-card">
+            <div class="profile-icon">
+              <i class="bi bi-person-circle"></i>
+            </div>
+
+            <h1>Your Profile</h1>
+            <p>Manage your account information and food preferences.</p>
+
+            <div class="profile-section">
+              <h2>Account Information</h2>
+              <p><strong>Username:</strong> <%= user.username %></p>
+            </div>
+
+            <div class="profile-section">
+              <h2>Your Allergies</h2>
+              <%
+                const profileAllergies = Array.isArray(user.allergies)
+                  ? user.allergies
+                  : (user.allergies || "").split(",");
+                const selectedAllergies = new Set(
+                  profileAllergies.map((allergy) => allergy.trim().toLowerCase())
+                );
+              %>
+              <form action="/profile" method="POST">
+                <% allergyOptions.forEach((allergy) => { %>
+                  <div class="form-check">
+                    <input
+                      type="checkbox"
+                      name="allergies"
+                      value="<%= allergy %>"
+                      class="form-check-input"
+                      id="<%= allergy %>"
+                      <% if (selectedAllergies.has(allergy)) { %>checked<% } %>
+                    >
+
+                    <label for="<%= allergy %>" class="form-check-label text-capitalize">
+                      <%= allergy %>
+                    </label>
+                  </div>
+                <% }) %>
+
+                <div class="profile-actions">
+                  <button type="submit" class="btn btn-success">Save</button>
+                  <a href="/profile" class="btn btn-danger">Cancel</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <%- include('partials/footer.ejs') %>
+  </body>
+</html>
