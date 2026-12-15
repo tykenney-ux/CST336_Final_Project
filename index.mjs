@@ -3,7 +3,7 @@ import mysql from "mysql2/promise";
 import fetch from 'node-fetch';
 import bcrypt from "bcrypt";
 import 'dotenv/config';
-import bcrypt from "bcryptjs";
+// import bcrypt from "bcryptjs";
 import session from "express-session";
 
 
@@ -15,7 +15,7 @@ app.use(express.static("public"));
 
 //for Express to get values using POST method
 app.use(express.urlencoded({ extended: true }));
-
+app.set('trust proxy', 1); // trust first proxy
 app.use(
     session({
         secret: process.env.SESSION_SECRET || "development-secret",
@@ -67,12 +67,12 @@ app.post("/search", (req, res) => {
 
 // Home page
 app.get("/", (req, res) => {
-    res.render("index");
+    res.render("index", { message: req.query.message });
 });
 
 // Login page
 app.get("/login", (req, res) => {
-    res.render("login");
+    res.render("login", { message: req.query.message });
 });
 
 // Login form
@@ -87,114 +87,111 @@ app.post("/login", async (req, res) => {
         );
 
         if (users.length === 0) {
-            return res.send("Username or password is incorrect.");
+            const message = encodeURIComponent("Username or password is incorrect.");
+            return res.redirect(`/login?message=${message}`);
+            // return res.send("Username or password is incorrect.");
         }
 
         let user = users[0];
 
         let correctPassword = await bcrypt.compare(
             password,
-            user.passwordHash
+            user.password_hash
         );
 
         if (!correctPassword) {
-            return res.send("Username or password is incorrect.");
+            const message = encodeURIComponent("Username or password is incorrect.");
+            return res.redirect(`/login?message=${message}`);
+            // return res.send("Username or password is incorrect.");
         }
 
         req.session.user = user;
-        res.redirect("/");
+        req.session.authenticated = true;
+        const message = encodeURIComponent("Successfull log in.");
+        res.redirect(`/?message=${message}`);
+        // res.redirect("/");
     } catch (error) {
         console.log(error);
-        res.send("Login failed.");
+
+        const message = encodeURIComponent("Login failed.");
+        res.redirect(`/login?message=${message}`);
     }
 });
 
 // Register page
 app.get("/register", (req, res) => {
-    res.render("register");
+    res.render("register", { message: req.query.message });
 });
 
 // Register form
 app.post("/register", async (req, res) => {
     const { username, password, confirmPassword, allergies } = req.body;
 
+    //validating password
     if (password !== confirmPassword) {
-        return res.send("Passwords do not match.");
+        const message = encodeURIComponent("Passwords do not match.");
+        res.redirect(`/register?message=${message}`);
+    }
+    //validating unique username
+    let [users] = await pool.query(
+        "SELECT * FROM users WHERE username = ?",
+        [username]
+    );
+
+    if (users.length > 0) {
+        const message = encodeURIComponent("Username already exists.");
+        res.redirect(`/register?message=${message}`);
     }
 
-    /********************************************************
-     *  console.log("Register attempt:", username);
-        console.log("Allergies:", allergies);
-    
-        const selectedAllergies = Array.isArray(allergies)
-            ? allergies
-            : allergies
-                ? [allergies]
-                : [];
-    
-        const allergiesText = selectedAllergies.join(", ");
-    
-        try {
-            const result = await registerUser(username, password, allergiesText);
-            return res.send(`Account created for ${username}`);
-        } catch (err) {
-            console.error("Registration error:", err);
-            return res.status(500).send("Registration error");
-        }
-     */
+    console.log("Register attempt:", username);
+    console.log("Allergies:", allergies);
 
-    if (!Array.isArray(allergies)) {
-        allergies = allergies ? [allergies] : [];
-    }
+    const selectedAllergies = Array.isArray(allergies)
+        ? allergies
+        : allergies
+            ? [allergies]
+            : [];
+
+    const allergiesText = selectedAllergies.join(", ");
 
     try {
-        let [users] = await pool.query(
-            "SELECT * FROM users WHERE username = ?",
-            [username]
-        );
-
-        if (users.length > 0) {
-            return res.send("Username already exists.");
-        }
-
-        let passwordHash = await bcrypt.hash(password, 10);
-
-        await pool.query(
-            "INSERT INTO users (username, passwordHash, allergies) VALUES (?, ?, ?)",
-            [username, passwordHash, allergies.join(", ")]
-        );
-
-        res.redirect("/login");
-    } catch (error) {
-        console.log(error);
-        res.send("Registration failed.");
+        const result = await registerUser(username, password, allergiesText);
+        const message = encodeURIComponent("Account successfully created.");
+        res.redirect(`/login?message=${message}`);
+        // return res.send(`Account created for ${username}`);
+    } catch (err) {
+        console.error("Registration error:", err);
+        return res.status(500).send("Registration error");
     }
 });
 
 // Logout
-app.post("/logout", (req, res) => {
+app.post("/logout", isAuthenticated, (req, res) => {
     req.session.destroy();
-    res.redirect("/login");
+    const message = encodeURIComponent("Successfully Logged out.");
+    res.redirect(`/login?message=${message}`);
 });
 
 //incoming pages
 app.get('/search', (req, res) => {
-    res.render('search');
+    res.render('search', { message: req.query.message });
 });
 
 app.get('/results', async (req, res) => {
     let searchTerm = req.query.query?.trim();
     let pageNum = req.query.page || 1;
     if (!searchTerm) {
-        return res.status(400).send("Please enter a food.");
+        const message = encodeURIComponent("Please enter a food.");
+        return res.redirect(`/search?message=${message}`);
+        // return res.status(400).send("Please enter a food.");
     }
     const data = await getFoodData(searchTerm, pageNum);
 
     if (!data || !data.foods || data.foods.length === 0) {
-        return res.status(404).send("No results found.");
+        // return res.status(404).send("No results found.");
+        const message = encodeURIComponent("No results found.");
+        return res.redirect(`/search?message=${message}`);
     }
-
-
 
     res.render('results', {
         foods: data.foods,
@@ -206,22 +203,28 @@ app.get('/results', async (req, res) => {
 });
 // Temporary pages
 
-app.get("/meal-plans", (req, res) => {
-    res.send("Meal plans page coming soon");
+app.get("/meal-plans", isAuthenticated, (req, res) => {
+    // res.send("Meal plans page coming soon");
+    const message = encodeURIComponent("Meal plans page coming soon");
+    res.redirect(`/search?message=${message}`);
 });
 
-app.get("/shopping-list", (req, res) => {
-    res.send("Shopping list page coming soon");
+app.get("/shopping-list", isAuthenticated, (req, res) => {
+    // res.send("Shopping list page coming soon");
+    const message = encodeURIComponent("Shopping list page coming soon");
+    res.redirect(`/search?message=${message}`);
 });
 
-app.get("/profile", (req, res) => {
-    res.send("Profile page coming soon");
+app.get("/profile", isAuthenticated, (req, res) => {
+    // res.send("Profile page coming soon");
+    const message = encodeURIComponent("Profile page coming soon");
+    res.redirect(`/search?message=${message}`);
 });
 
 // Admin routes
 app.get("/admin", async function (req, res) {
     const users = await getUsers();
-    res.render("useradmin", { users });
+    res.render("useradmin", { users, message: req.query.message });
 });
 
 app.get("/user/delete", async function (req, res) {
@@ -234,7 +237,9 @@ app.get("/user/delete", async function (req, res) {
                WHERE user_id = ?`;
     let params = [userId];
     const [result] = await pool.query(sql, params);
-    res.redirect("/admin");
+    const message = encodeURIComponent("${userId} successfully deleted");
+    res.redirect(`/admin?message=${message}`);
+    // res.redirect("/admin");
 })
 
 // Registration Functions
@@ -246,6 +251,15 @@ async function registerUser(username, password, allergies) {
     let params = [username, passwordHash, allergies];
     const [result] = await pool.query(sql, params);
     return result;
+}
+
+function isAuthenticated(req, res, next) {
+    if (!req.session.authenticated) {
+        const message = encodeURIComponent("Please log in");
+        res.redirect(`/login?message=${message}`);
+    } else {
+        next();
+    }
 }
 
 // User Functions
