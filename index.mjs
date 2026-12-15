@@ -204,21 +204,15 @@ app.get('/results', async (req, res) => {
 // Temporary pages
 
 app.get("/meal-plans", isAuthenticated, (req, res) => {
-    // res.send("Meal plans page coming soon");
-    const message = encodeURIComponent("Meal plans page coming soon");
-    res.redirect(`/search?message=${message}`);
+    res.render("meal-plans");
 });
 
 app.get("/shopping-list", isAuthenticated, (req, res) => {
-    // res.send("Shopping list page coming soon");
-    const message = encodeURIComponent("Shopping list page coming soon");
-    res.redirect(`/search?message=${message}`);
+    res.render("shopping-list");
 });
 
 app.get("/profile", isAuthenticated, (req, res) => {
-    // res.send("Profile page coming soon");
-    const message = encodeURIComponent("Profile page coming soon");
-    res.redirect(`/search?message=${message}`);
+    res.render("profile");
 });
 
 // Admin routes

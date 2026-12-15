@@ -125,3 +125,280 @@ main {
     width: 150px;
   }
 }
+
+/* Allergen search page */
+.search-page {
+  min-height: 600px;
+  background-color: #f8f9fa;
+  padding: 80px 40px;
+}
+
+.search-card {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 50px;
+  text-align: center;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.search-icon {
+  font-size: 3rem;
+  color: #198754;
+}
+
+.search-card h1 {
+  margin-top: 15px;
+  color: #212529;
+  font-weight: 700;
+}
+
+.search-description {
+  color: #6c757d;
+  margin-bottom: 30px;
+}
+
+.search-card label {
+  display: block;
+  margin-bottom: 10px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.search-form {
+  display: flex;
+  gap: 10px;
+}
+
+.search-form input {
+  flex: 1;
+  padding: 12px 15px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.search-form input:focus {
+  outline: none;
+  border-color: #198754;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.2);
+}
+
+.search-form button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background-color: #198754;
+  color: white;
+  font-weight: 600;
+}
+
+.search-form button:hover {
+  background-color: #146c43;
+}
+
+#search_feedback {
+  display: block;
+  margin-top: 10px;
+  color: #dc3545;
+}
+
+@media (max-width: 600px) {
+  .search-page {
+    padding: 40px 15px;
+  }
+
+  .search-card {
+    padding: 30px 20px;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-form button {
+    width: 100%;
+  }
+}
+
+/* Meal plans page */
+.meal-plans-page {
+  min-height: 600px;
+  padding: 50px 40px;
+  background-color: #f8f9fa;
+}
+
+.page-heading {
+  margin-bottom: 35px;
+}
+
+.page-heading h1 {
+  color: #212529;
+  font-weight: 700;
+}
+
+.page-heading p {
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+.meal-card {
+  height: 100%;
+  padding: 30px;
+  text-align: center;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.meal-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.meal-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+}
+
+.meal-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.meal-card p {
+  min-height: 50px;
+  color: #6c757d;
+  margin-bottom: 25px;
+}
+
+/* Shopping list page */
+.shopping-page {
+  min-height: 600px;
+  padding: 50px 40px;
+  background-color: #f8f9fa;
+}
+
+.shopping-card {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.shopping-card h1 {
+  color: #212529;
+  font-weight: 700;
+}
+
+.shopping-card p {
+  color: #6c757d;
+}
+
+.shopping-form {
+  display: flex;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.shopping-form input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+}
+
+#shopping-items {
+  padding: 0;
+  list-style: none;
+}
+
+#shopping-items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  margin-bottom: 10px;
+  background-color: #f1f3f5;
+  border-radius: 8px;
+}
+
+.delete-item {
+  border: none;
+  border-radius: 5px;
+  padding: 6px 10px;
+  background-color: #dc3545;
+  color: white;
+}
+
+.delete-item:hover {
+  background-color: #bb2d3b;
+}
+
+@media (max-width: 600px) {
+  .shopping-page {
+    padding: 30px 15px;
+  }
+
+  .shopping-card {
+    padding: 25px 20px;
+  }
+
+  .shopping-form {
+    flex-direction: column;
+  }
+}
+
+/* Profile page */
+.profile-page {
+  min-height: 600px;
+  padding: 50px 40px;
+  background-color: #f8f9fa;
+}
+
+.profile-card {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.profile-icon {
+  text-align: center;
+  font-size: 4rem;
+  color: #198754;
+}
+
+.profile-card h1 {
+  text-align: center;
+  font-weight: 700;
+}
+
+.profile-card > p {
+  text-align: center;
+  color: #6c757d;
+}
+
+.profile-section {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+}
+
+.profile-section h2 {
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+}
