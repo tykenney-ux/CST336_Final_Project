@@ -3,15 +3,30 @@ import mysql from "mysql2/promise";
 import fetch from 'node-fetch';
 import bcrypt from "bcrypt";
 import 'dotenv/config';
+// import bcrypt from "bcryptjs";
+import session from "express-session";
+
 
 const app = express();
 
 app.set("view engine", "ejs");
 app.use(express.static("public"));
-app.use(express.urlencoded({ extended: true }));
+
 
 //for Express to get values using POST method
 app.use(express.urlencoded({ extended: true }));
+app.set('trust proxy', 1); // trust first proxy
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || "development-secret",
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            maxAge: 24 * 60 * 60 * 1000
+        }
+    })
+);
 
 //setting up database connection pool
 const pool = mysql.createPool({
@@ -52,35 +67,80 @@ app.post("/search", (req, res) => {
 
 // Home page
 app.get("/", (req, res) => {
-    res.render("index");
+    res.render("index", { message: req.query.message });
 });
 
 // Login page
 app.get("/login", (req, res) => {
-    res.render("login");
+    res.render("login", { message: req.query.message });
 });
 
 // Login form
-app.post("/login", (req, res) => {
-    const { username, password } = req.body;
+app.post("/login", async (req, res) => {
+    let username = req.body.username;
+    let password = req.body.password;
 
-    console.log("Login attempt:", username);
+    try {
+        let [users] = await pool.query(
+            "SELECT * FROM users WHERE username = ?",
+            [username]
+        );
 
-    // Database login logic will go here later
-    res.send(`Login submitted for ${username}`);
+        if (users.length === 0) {
+            const message = encodeURIComponent("Username or password is incorrect.");
+            return res.redirect(`/login?message=${message}`);
+            // return res.send("Username or password is incorrect.");
+        }
+
+        let user = users[0];
+
+        let correctPassword = await bcrypt.compare(
+            password,
+            user.password_hash
+        );
+
+        if (!correctPassword) {
+            const message = encodeURIComponent("Username or password is incorrect.");
+            return res.redirect(`/login?message=${message}`);
+            // return res.send("Username or password is incorrect.");
+        }
+
+        req.session.user = user;
+        req.session.authenticated = true;
+        const message = encodeURIComponent("Successfull log in.");
+        res.redirect(`/?message=${message}`);
+        // res.redirect("/");
+    } catch (error) {
+        console.log(error);
+
+        const message = encodeURIComponent("Login failed.");
+        res.redirect(`/login?message=${message}`);
+    }
 });
 
 // Register page
 app.get("/register", (req, res) => {
-    res.render("register");
+    res.render("register", { message: req.query.message });
 });
 
 // Register form
 app.post("/register", async (req, res) => {
     const { username, password, confirmPassword, allergies } = req.body;
 
+    //validating password
     if (password !== confirmPassword) {
-        return res.send("Passwords do not match");
+        const message = encodeURIComponent("Passwords do not match.");
+        res.redirect(`/register?message=${message}`);
+    }
+    //validating unique username
+    let [users] = await pool.query(
+        "SELECT * FROM users WHERE username = ?",
+        [username]
+    );
+
+    if (users.length > 0) {
+        const message = encodeURIComponent("Username already exists.");
+        res.redirect(`/register?message=${message}`);
     }
 
     console.log("Register attempt:", username);
@@ -96,31 +156,42 @@ app.post("/register", async (req, res) => {
 
     try {
         const result = await registerUser(username, password, allergiesText);
-        return res.send(`Account created for ${username}`);
+        const message = encodeURIComponent("Account successfully created.");
+        res.redirect(`/login?message=${message}`);
+        // return res.send(`Account created for ${username}`);
     } catch (err) {
         console.error("Registration error:", err);
         return res.status(500).send("Registration error");
     }
 });
 
+// Logout
+app.post("/logout", isAuthenticated, (req, res) => {
+    req.session.destroy();
+    const message = encodeURIComponent("Successfully Logged out.");
+    res.redirect(`/login?message=${message}`);
+});
+
 //incoming pages
 app.get('/search', (req, res) => {
-    res.render('search');
+    res.render('search', { message: req.query.message });
 });
 
 app.get('/results', async (req, res) => {
     let searchTerm = req.query.query?.trim();
     let pageNum = req.query.page || 1;
     if (!searchTerm) {
-        return res.status(400).send("Please enter a food.");
+        const message = encodeURIComponent("Please enter a food.");
+        return res.redirect(`/search?message=${message}`);
+        // return res.status(400).send("Please enter a food.");
     }
     const data = await getFoodData(searchTerm, pageNum);
 
     if (!data || !data.foods || data.foods.length === 0) {
-        return res.status(404).send("No results found.");
+        // return res.status(404).send("No results found.");
+        const message = encodeURIComponent("No results found.");
+        return res.redirect(`/search?message=${message}`);
     }
-
-
 
     res.render('results', {
         foods: data.foods,
@@ -132,22 +203,22 @@ app.get('/results', async (req, res) => {
 });
 // Temporary pages
 
-app.get("/meal-plans", (req, res) => {
+app.get("/meal-plans", isAuthenticated, (req, res) => {
     res.render("meal-plans");
 });
 
-app.get("/shopping-list", (req, res) => {
+app.get("/shopping-list", isAuthenticated, (req, res) => {
     res.render("shopping-list");
 });
 
-app.get("/profile", (req, res) => {
+app.get("/profile", isAuthenticated, (req, res) => {
     res.render("profile");
 });
 
 // Admin routes
 app.get("/admin", async function (req, res) {
     const users = await getUsers();
-    res.render("useradmin", { users });
+    res.render("useradmin", { users, message: req.query.message });
 });
 
 app.get("/user/delete", async function (req, res) {
@@ -160,7 +231,9 @@ app.get("/user/delete", async function (req, res) {
                WHERE user_id = ?`;
     let params = [userId];
     const [result] = await pool.query(sql, params);
-    res.redirect("/admin");
+    const message = encodeURIComponent("${userId} successfully deleted");
+    res.redirect(`/admin?message=${message}`);
+    // res.redirect("/admin");
 })
 
 // Registration Functions
@@ -172,6 +245,15 @@ async function registerUser(username, password, allergies) {
     let params = [username, passwordHash, allergies];
     const [result] = await pool.query(sql, params);
     return result;
+}
+
+function isAuthenticated(req, res, next) {
+    if (!req.session.authenticated) {
+        const message = encodeURIComponent("Please log in");
+        res.redirect(`/login?message=${message}`);
+    } else {
+        next();
+    }
 }
 
 // User Functions

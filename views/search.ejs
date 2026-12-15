@@ -11,6 +11,10 @@
           <div class="search-card">
             <i class="bi bi-search search-icon"></i>
 
+            <% if (message) { %>
+              <div class="alert alert-info" role="status"><%= message %></div>
+            <% } %>
+
             <h1>Allergen Search</h1>
             <p class="search-description">
               Search for a food to check its allergen information.
