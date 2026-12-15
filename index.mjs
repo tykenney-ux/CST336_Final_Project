@@ -133,7 +133,7 @@ app.get('/results', async (req, res) => {
 // Temporary pages
 
 app.get("/meal-plans", (req, res) => {
-    res.send("Meal plans page coming soon");
+    res.render("meal-plans");
 });
 
 app.get("/shopping-list", (req, res) => {

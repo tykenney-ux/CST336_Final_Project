@@ -1,22 +1,46 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+  <%- include('partials/head.ejs') %>
 
-<%- include('partials/head.ejs') %>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <%- include('partials/navbar.ejs') %>
 
+        <main class="col-md-9 col-lg-10 search-page">
+          <div class="search-card">
+            <i class="bi bi-search search-icon"></i>
 
-    <body>
-        <h1>Allergen Search</h1>
+            <h1>Allergen Search</h1>
+            <p class="search-description">
+              Search for a food to check its allergen information.
+            </p>
 
-        <main>
-            <h2>Enter a type of Food</h2>
             <form method="POST" action="/search">
-                <input type="text" name="query" placeholder="i.e. cheddar cheese"><br>
-                <span id="search_feedback"></span><br>
-                <button type="submit">Search</button>
+              <label for="query">Enter a type of food</label>
+
+              <div class="search-form">
+                <input
+                  id="query"
+                  type="text"
+                  name="query"
+                  placeholder="Example: cheddar cheese"
+                  required
+                />
+
+                <button type="submit">
+                  <i class="bi bi-search"></i>
+                  Search
+                </button>
+              </div>
+
+              <span id="search_feedback"></span>
             </form>
+          </div>
         </main>
-        <%- include('partials/footer.ejs') %>
+      </div>
+    </div>
 
-    </body>
-
+    <%- include('partials/footer.ejs') %>
+  </body>
 </html>

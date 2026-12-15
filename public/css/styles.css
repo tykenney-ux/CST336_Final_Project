@@ -125,3 +125,151 @@ main {
     width: 150px;
   }
 }
+
+/* Allergen search page */
+.search-page {
+  min-height: 600px;
+  background-color: #f8f9fa;
+  padding: 80px 40px;
+}
+
+.search-card {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 50px;
+  text-align: center;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.search-icon {
+  font-size: 3rem;
+  color: #198754;
+}
+
+.search-card h1 {
+  margin-top: 15px;
+  color: #212529;
+  font-weight: 700;
+}
+
+.search-description {
+  color: #6c757d;
+  margin-bottom: 30px;
+}
+
+.search-card label {
+  display: block;
+  margin-bottom: 10px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.search-form {
+  display: flex;
+  gap: 10px;
+}
+
+.search-form input {
+  flex: 1;
+  padding: 12px 15px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.search-form input:focus {
+  outline: none;
+  border-color: #198754;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.2);
+}
+
+.search-form button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background-color: #198754;
+  color: white;
+  font-weight: 600;
+}
+
+.search-form button:hover {
+  background-color: #146c43;
+}
+
+#search_feedback {
+  display: block;
+  margin-top: 10px;
+  color: #dc3545;
+}
+
+@media (max-width: 600px) {
+  .search-page {
+    padding: 40px 15px;
+  }
+
+  .search-card {
+    padding: 30px 20px;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-form button {
+    width: 100%;
+  }
+}
+
+/* Meal plans page */
+.meal-plans-page {
+  min-height: 600px;
+  padding: 50px 40px;
+  background-color: #f8f9fa;
+}
+
+.page-heading {
+  margin-bottom: 35px;
+}
+
+.page-heading h1 {
+  color: #212529;
+  font-weight: 700;
+}
+
+.page-heading p {
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+.meal-card {
+  height: 100%;
+  padding: 30px;
+  text-align: center;
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.meal-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.meal-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+}
+
+.meal-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.meal-card p {
+  min-height: 50px;
+  color: #6c757d;
+  margin-bottom: 25px;
+}
