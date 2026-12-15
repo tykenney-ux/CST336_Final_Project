@@ -1,6 +1,7 @@
 import express from "express";
 import mysql from "mysql2/promise";
 import fetch from 'node-fetch';
+import bcrypt from "bcrypt";
 import 'dotenv/config';
 import bcrypt from "bcryptjs";
 import session from "express-session";
@@ -115,14 +116,32 @@ app.get("/register", (req, res) => {
 
 // Register form
 app.post("/register", async (req, res) => {
-    let username = req.body.username;
-    let password = req.body.password;
-    let confirmPassword = req.body.confirmPassword;
-    let allergies = req.body.allergies;
+    const { username, password, confirmPassword, allergies } = req.body;
 
     if (password !== confirmPassword) {
         return res.send("Passwords do not match.");
     }
+
+    /********************************************************
+     *  console.log("Register attempt:", username);
+        console.log("Allergies:", allergies);
+    
+        const selectedAllergies = Array.isArray(allergies)
+            ? allergies
+            : allergies
+                ? [allergies]
+                : [];
+    
+        const allergiesText = selectedAllergies.join(", ");
+    
+        try {
+            const result = await registerUser(username, password, allergiesText);
+            return res.send(`Account created for ${username}`);
+        } catch (err) {
+            console.error("Registration error:", err);
+            return res.status(500).send("Registration error");
+        }
+     */
 
     if (!Array.isArray(allergies)) {
         allergies = allergies ? [allergies] : [];
@@ -198,6 +217,44 @@ app.get("/shopping-list", (req, res) => {
 app.get("/profile", (req, res) => {
     res.send("Profile page coming soon");
 });
+
+// Admin routes
+app.get("/admin", async function (req, res) {
+    const users = await getUsers();
+    res.render("useradmin", { users });
+});
+
+app.get("/user/delete", async function (req, res) {
+    let userId = req.query.user_id;
+    if (!userId) {
+        return res.status(400).send("User ID is required");
+    }
+    let sql = `DELETE
+               FROM users 
+               WHERE user_id = ?`;
+    let params = [userId];
+    const [result] = await pool.query(sql, params);
+    res.redirect("/admin");
+})
+
+// Registration Functions
+async function registerUser(username, password, allergies) {
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    let sql = `INSERT INTO users (username, password_hash, allergies)
+               VALUES (?, ?, ?)`;
+    let params = [username, passwordHash, allergies];
+    const [result] = await pool.query(sql, params);
+    return result;
+}
+
+// User Functions
+async function getUsers() {
+    let sql = `SELECT *
+               FROM users`;
+    const [rows] = await pool.query(sql);
+    return rows;
+}
 
 // DB Test
 app.get("/dbTest", async (req, res) => {
