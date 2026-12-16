@@ -1,43 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
+  <%- include('partials/head.ejs') %>
 
-<%- include('partials/head.ejs') %>
-
-<body>
+  <body>
     <div class="container-fluid">
-        <div class="row">
-            <%- include('partials/navbar.ejs') %>
+      <div class="row">
+        <%- include('partials/navbar.ejs') %>
 
-            <main class="col-md-9 col-lg-10 shopping-page">
-                <div class="shopping-card">
-                    <h1>Shopping List</h1>
-                    <p>Add the food items you need to buy.</p>
+        <main class="col-md-9 col-lg-10 shopping-page">
+          <div class="shopping-card">
+            <h1>Shopping List</h1>
+            <p>Add the food items you need to buy.</p>
 
-                    <form id="shopping-form">
-                        <div class="shopping-form">
-                            <input
-                                id="item-input"
-                                type="text"
-                                placeholder="Enter an item"
-                                required
-                            >
+            <form id="shopping-form">
+              <div class="shopping-form">
+                <input
+                  id="item-input"
+                  type="text"
+                  placeholder="Enter an item"
+                  required
+                />
 
-                            <button type="submit" class="btn btn-success">
-                                Add Item
-                            </button>
-                        </div>
-                    </form>
-
-                    <p id="empty-message">Your shopping list is empty.</p>
-                    <ul id="shopping-items"></ul>
-                </div>
-            </main>
-        </div>
+                <button type="submit" class="btn btn-success">Add Item</button>
+              </div>
+            </form>
+            <p id="empty-message">Your shopping list is empty.</p>
+            <ul id="shopping-items"></ul>
+            <button
+              id="export-list"
+              type="button"
+              class="btn btn-outline-success"
+            >
+              Export List
+            </button>
+            <button
+              id="clear-list"
+              type="button"
+              class="btn btn-outline-danger"
+            >
+              Clear List
+            </button>
+          </div>
+        </main>
+      </div>
     </div>
 
     <%- include('partials/footer.ejs') %>
 
     <script src="/js/shopping-list.js"></script>
-</body>
-
+  </body>
 </html>
