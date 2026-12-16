@@ -24,9 +24,17 @@
       <a class="nav-link text-white mb-2" href="/profile">
         Profile
       </a>
-      <a class="nav-link text-white mb-2" href="/login">
+  <% if (currentUser) { %>
+    <form method="POST" action="/logout">
+        <button type="submit" class="nav-link text-white mb-2 logout-button">
+            Logout
+        </button>
+    </form>
+<% } else { %>
+    <a class="nav-link text-white mb-2" href="/login">
         Login
-      </a>
+    </a>
+<% } %>
     </div>
   </div>
 </nav>
