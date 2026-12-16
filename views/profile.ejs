@@ -15,6 +15,9 @@
 
             <h1>Your Profile</h1>
             <p>Manage your account information and food preferences.</p>
+            <% if (message) { %>
+              <p class="alert alert-success" role="status"><%= message %></p>
+            <% } %>
 
             <div class="profile-section">
               <h2>Account Information</h2>
@@ -23,7 +26,27 @@
 
             <div class="profile-section">
               <h2>Your Allergies</h2>
-              <p><strong>Allergies:</strong> <%= user.allergies || "No allergies added yet." %></p>
+              <% if (selectedAllergens.length > 0) { %>
+                <ul class="list-unstyled">
+                  <% selectedAllergens.forEach((allergen) => { %>
+                    <li class="mb-2">
+                      <img
+                        src="/img/allergy_icons/<%= allergen.icon %>"
+                        alt=""
+                        width="32"
+                      >
+                      <%= allergen.name %>
+                    </li>
+                  <% }) %>
+                </ul>
+              <% } else { %>
+                <p>No allergies added yet.</p>
+              <% } %>
+            </div>
+
+            <div class="profile-section">
+              <h2>Additional Notes</h2>
+              <p><%= user.additional_notes || "No additional notes." %></p>
             </div>
 
             <div class="profile-actions">

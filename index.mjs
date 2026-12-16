@@ -8,7 +8,6 @@ import session from "express-session";
 
 
 const app = express();
-const PROFILE_ALLERGIES = ["peanuts", "milk", "eggs", "other"];
 
 app.set("view engine", "ejs");
 app.use(express.static("public"));
@@ -238,41 +237,113 @@ app.get("/shopping-list", isAuthenticated, (req, res) => {
     res.render("shopping-list");
 });
 
-app.get("/profile", isAuthenticated, (req, res) => {
-    res.render("profile", { user: req.session.user });
+app.get("/profile", isAuthenticated, async (req, res) => {
+    const allergens = await getAllergens();
+    const selectedAllergenIds = new Set(
+        (req.session.user.allergies || "")
+            .split(",")
+            .map((allergenId) => allergenId.trim())
+            .filter(Boolean)
+    );
+    const selectedAllergens = allergens.filter(
+        (allergen) => selectedAllergenIds.has(String(allergen.allergen_id))
+    );
+
+    res.render("profile", {
+        user: req.session.user,
+        selectedAllergens,
+        message: req.query.message
+    });
 });
 
-app.get("/update-profile", isAuthenticated, (req, res) => {
+app.get("/update-profile", isAuthenticated, async (req, res) => {
+    const allergens = await getAllergens();
+
     res.render("profile-edit", {
         user: req.session.user,
-        allergyOptions: PROFILE_ALLERGIES
+        allergens,
+        message: req.query.message
     });
 });
 
 app.post("/profile", isAuthenticated, async (req, res) => {
+    const allergens = await getAllergens();
+    const validAllergenIds = new Set(
+        allergens.map((allergen) => String(allergen.allergen_id))
+    );
     const submittedAllergies = req.body.allergies;
+    const additionalNotes = req.body.additional_notes;
+    const newPassword = req.body.newPassword;
+    const confirmPassword = req.body.confirmPassword;
     const selectedAllergies = submittedAllergies === undefined
         ? []
         : Array.isArray(submittedAllergies)
             ? submittedAllergies
             : [submittedAllergies];
 
+    const renderProfileEditError = (message, status = 400) => res.status(status).render(
+        "profile-edit",
+        {
+            user: {
+                ...req.session.user,
+                allergies: selectedAllergies
+                    .filter((allergy) => typeof allergy === "string")
+                    .join(", "),
+                additional_notes: typeof additionalNotes === "string"
+                    ? additionalNotes
+                    : req.session.user.additional_notes
+            },
+            allergens,
+            message
+        }
+    );
+
     if (selectedAllergies.some(
-        (allergy) => typeof allergy !== "string" || !PROFILE_ALLERGIES.includes(allergy)
+        (allergyId) => typeof allergyId !== "string" || !validAllergenIds.has(allergyId)
     )) {
-        return res.status(400).send("Invalid allergy selection.");
+        return renderProfileEditError("Invalid allergy selection.");
     }
 
-    const allergies = [...new Set(selectedAllergies)];
-    const allergiesText = allergies.join(", ");
+    if (typeof additionalNotes !== "string") {
+        return renderProfileEditError("Please enter valid additional notes.");
+    }
+
+    if (typeof newPassword !== "string" || typeof confirmPassword !== "string") {
+        return renderProfileEditError("Please enter a valid password.");
+    }
+
+    const allergiesText = [...new Set(selectedAllergies)].join(", ");
+    const shouldChangePassword = newPassword.length > 0 || confirmPassword.length > 0;
+
+    if (shouldChangePassword && newPassword !== confirmPassword) {
+        return renderProfileEditError("The new passwords do not match.");
+    }
+
+    if (shouldChangePassword && newPassword.length < 4) {
+        return renderProfileEditError("The new password must be at least 4 characters.");
+    }
 
     try {
-        await updateUserAllergies(req.session.user.user_id, allergiesText);
+        const passwordHash = shouldChangePassword
+            ? await bcrypt.hash(newPassword, 12)
+            : null;
+
+        await updateUserProfile(
+            req.session.user.user_id,
+            allergiesText,
+            additionalNotes,
+            passwordHash
+        );
         req.session.user.allergies = allergiesText;
-        return res.redirect("/profile");
+        req.session.user.additional_notes = additionalNotes;
+        if (passwordHash) {
+            req.session.user.password_hash = passwordHash;
+        }
+        const message = encodeURIComponent("Profile updated successfully.");
+        return res.redirect(`/profile?message=${message}`);
     } catch (error) {
-        console.error("Profile allergy update failed:", error);
-        return res.status(500).send("Unable to update profile allergies.");
+        console.error("Profile update failed:", error);
+        return renderProfileEditError("Unable to update your profile.", 500);
     }
 });
 
@@ -341,11 +412,25 @@ async function getAllergiesByUsername(username) {
     return allergies[0]?.allergies || [];
 }
 
-async function updateUserAllergies(userId, allergies) {
-    const sql = `UPDATE users
-                 SET allergies = ?
-                 WHERE user_id = ?`;
-    await pool.query(sql, [allergies, userId]);
+async function updateUserProfile(userId, allergies, additionalNotes, passwordHash) {
+    const sql = passwordHash
+        ? `UPDATE users
+           SET allergies = ?, additional_notes = ?, password_hash = ?
+           WHERE user_id = ?`
+        : `UPDATE users
+           SET allergies = ?, additional_notes = ?
+           WHERE user_id = ?`;
+    const params = passwordHash
+        ? [allergies, additionalNotes, passwordHash, userId]
+        : [allergies, additionalNotes, userId];
+    await pool.query(sql, params);
+}
+
+async function getAllergens() {
+    const [allergens] = await pool.query(
+        "SELECT allergen_id, name, icon FROM allergens ORDER BY name"
+    );
+    return allergens;
 }
 
 // DB Test

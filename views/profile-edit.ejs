@@ -15,46 +15,92 @@
 
             <h1>Your Profile</h1>
             <p>Manage your account information and food preferences.</p>
+            <% if (message) { %>
+              <p class="alert alert-danger" role="alert"><%= message %></p>
+            <% } %>
 
             <div class="profile-section">
               <h2>Account Information</h2>
               <p><strong>Username:</strong> <%= user.username %></p>
             </div>
 
-            <div class="profile-section">
-              <h2>Your Allergies</h2>
-              <%
-                const profileAllergies = Array.isArray(user.allergies)
-                  ? user.allergies
-                  : (user.allergies || "").split(",");
-                const selectedAllergies = new Set(
-                  profileAllergies.map((allergy) => allergy.trim().toLowerCase())
-                );
-              %>
-              <form action="/profile" method="POST">
-                <% allergyOptions.forEach((allergy) => { %>
+            <form action="/profile" method="POST">
+              <div class="profile-section">
+                <h2>Your Allergies</h2>
+                <%
+                  const selectedAllergies = new Set(
+                    (user.allergies || "").split(",").map((allergenId) => allergenId.trim())
+                  );
+                %>
+                <% allergens.forEach((allergen) => { %>
+                  <% const checkboxId = `allergen-${allergen.allergen_id}`; %>
                   <div class="form-check">
                     <input
                       type="checkbox"
                       name="allergies"
-                      value="<%= allergy %>"
+                      value="<%= allergen.allergen_id %>"
                       class="form-check-input"
-                      id="<%= allergy %>"
-                      <% if (selectedAllergies.has(allergy)) { %>checked<% } %>
+                      id="<%= checkboxId %>"
+                      <% if (selectedAllergies.has(String(allergen.allergen_id))) { %>checked<% } %>
                     >
 
-                    <label for="<%= allergy %>" class="form-check-label text-capitalize">
-                      <%= allergy %>
+                    <label for="<%= checkboxId %>" class="form-check-label text-capitalize">
+                      <%= allergen.name %>
                     </label>
+                    <img
+                      src="/img/allergy_icons/<%= allergen.icon %>"
+                      alt=""
+                      width="40"
+                    >
                   </div>
                 <% }) %>
+              </div>
 
-                <div class="profile-actions">
-                  <button type="submit" class="btn btn-success">Save</button>
-                  <a href="/profile" class="btn btn-danger">Cancel</a>
+              <div class="profile-section">
+                <h2>Additional Notes</h2>
+                <label for="additional-notes" class="form-label">
+                  Other food preferences or relevant notes
+                </label>
+                <textarea
+                  id="additional-notes"
+                  name="additional_notes"
+                  class="form-control"
+                  rows="4"
+                ><%= user.additional_notes || "" %></textarea>
+              </div>
+
+              <div class="profile-section">
+                <h2>Change Password</h2>
+                <p class="text-muted">Leave both fields blank to keep your current password.</p>
+                <div class="mb-3">
+                  <label for="new-password" class="form-label">New password</label>
+                  <input
+                    type="password"
+                    id="new-password"
+                    name="newPassword"
+                    class="form-control"
+                    minlength="4"
+                    autocomplete="new-password"
+                  >
                 </div>
-              </form>
-            </div>
+                <div class="mb-3">
+                  <label for="confirm-password" class="form-label">Confirm new password</label>
+                  <input
+                    type="password"
+                    id="confirm-password"
+                    name="confirmPassword"
+                    class="form-control"
+                    minlength="4"
+                    autocomplete="new-password"
+                  >
+                </div>
+              </div>
+
+              <div class="profile-actions">
+                <button type="submit" class="btn btn-success">Save Changes</button>
+                <a href="/profile" class="btn btn-danger">Cancel</a>
+              </div>
+            </form>
           </div>
         </main>
       </div>
