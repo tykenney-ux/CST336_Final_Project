@@ -29,7 +29,7 @@ app.use(
     })
 );
 
-app.use((req,res, next) => {
+app.use((req, res, next) => {
     res.locals.currentUser = req.session.user || null;
     next();
 })
@@ -59,6 +59,7 @@ async function getFoodData(query, pageNum) {
 
     const response = await fetch(url);
     return await response.json();
+
 }
 
 app.post("/search", (req, res) => {
@@ -72,8 +73,20 @@ app.post("/search", (req, res) => {
 });
 
 // Home page
-app.get("/", (req, res) => {
-    res.render("index", { message: req.query.message });
+app.get("/", async (req, res) => {
+    const params = new URLSearchParams({
+        client_id: process.env.UNSLASH_API_KEY,
+        query: "food",
+        orientation: "landscape",
+        content_filter: "low",
+        featured: true
+    });
+    let url = `https://api.unsplash.com/photos/random?${params}`;
+    let response = await fetch(url);
+    let data = await response.json();
+    const randomImage = data.urls.full;
+    // const randomImage = await getRandomPicture();
+    res.render("index", { message: req.query.message, randomImage });
 });
 
 // Login page
