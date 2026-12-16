@@ -5,77 +5,127 @@
 
 
     <body>
-        <% if (typeof message !="undefined" ){ %>
-            <p style="color: red">
-                <%=message%>
-            </p>
-            <% } %>
-                <h1>Allergen Results</h1>
-
-                <main>
-                    <form action="/search" method="POST" class="mb-4">
-                        <div class="input-group input-group-lg">
-                            <input type="search" name="query" class="form-control"
-                                placeholder="Search grocery items...">
-
-                            <button class="btn btn-primary" type="submit">
-                                Search
-                            </button>
-                        </div>
-                    </form>
-
-                    <p>Showing results for: <%= searchTerm %>
-                    </p>
-                    <p>Total results: <%= totalHits %>
-                    </p>
-                    <p>Page <%= currentPage %> of <%= totalPages %>
-                    </p>
-                    <ul>
-                        <% foods.forEach((food)=> { %>
-                            <li>
-                                <strong>
-                                    <%= food.brandName %>
-                                        <%= food.description %>
-                                </strong>
-                            </li>
-                            <li>Ingredients:</li>
-                            <ul>
-                                <% food.ingredients.split(',').forEach((ingredient)=> { %>
-                                    <li>
-                                        <%= ingredient.trim() %>
-                                    </li>
-                                    <% }); %>
-                            </ul>
-                            <li>Serving Size:
-                                <%= food.servingSize %>
-                                    <%= food.servingSizeUnit %>
-                            </li>
-                            <li>Package Weight: <%= food.packageWeight %>
-                            </li>
-                            <li>Nutrients:</li>
-                            <ul>
-                                <% food.foodNutrients.forEach((nutrient)=> { %>
-                                    <li>
-                                        <%= nutrient.nutrientName %>: <%= nutrient.value %>
-                                                <%= nutrient.unitName %>,
-                                                    <%= nutrient.percentDailyValue %>% daily value
-                                    </li>
-                                    <% }); %>
-                            </ul>
-                            <br>
-                            <% }); %>
-                    </ul>
-
-                </main>
-                <nav class="justify-content-center" id="results_nav">
-                    <% if (currentPage> 1) { %>
-                        <a href="/results?query=<%= searchTerm %>&page=<%= currentPage - 1 %>">Previous</a>
+        <div class="container-fluid">
+            <div class="row">
+                <%- include("partials/navbar") %>
+                    <% if (typeof message !="undefined" ){ %>
+                        <p style="color: red">
+                            <%=message%>
+                        </p>
                         <% } %>
-                            <% if (currentPage < totalPages) { %>
-                                <a href="/results?query=<%= searchTerm %>&page=<%= currentPage + 1 %>">Next</a>
-                                <% } %>
-                </nav>
-                <%- include('partials/footer.ejs') %>
+
+
+                            <main class="col-md-9 col-lg-10 px-md-5 py-4">
+                                <h1 class="mb-4">Allergen Results</h1>
+
+                                <form action="/search" method="POST" class="mb-4">
+                                    <div class="input-group input-group-lg">
+                                        <input type="search" name="query" class="form-control"
+                                            placeholder="Search grocery items...">
+
+                                        <button class="btn btn-primary" type="submit">
+                                            Search
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <p>Showing results for: <%= searchTerm %>
+                                </p>
+                                <p>Total results: <%= totalHits %>
+                                </p>
+                                <p>Page <%= currentPage %> of <%= totalPages %>
+                                </p>
+                                <div class="results-grid">
+                                    <% foods.forEach((food)=> { %>
+                                        <article class="card-wrapper">
+                                            <div class="shadow-lg card" style="width: 29rem;">
+                                                <div class="card-body">
+                                                    <h5 class="card-title">
+
+                                                        <strong>
+                                                            <%= food.brandName %>
+                                                                <%= food.description %>
+
+                                                        </strong>
+
+                                                    </h5>
+                                                    <div class="card-text">
+                                                        Ingredients
+                                                        <ul>
+                                                            <%
+                                                                food.ingredients.split(/\s*[,()[\]{}]\s*/).filter(Boolean).forEach((ingredient)=>
+                                                                { %>
+                                                                <li>
+                                                                    <%= ingredient.trim() %>
+                                                                        <% allergens.forEach((allergen)=>{
+                                                                            if(ingredient.toUpperCase().includes(allergen.name.toUpperCase())){%>
+                                                                            <img src="/img/allergy_icons/<%=allergen.icon%>"
+                                                                                alt="<%=allergen.name %>" width="40">
+                                                                            <% }}); %>
+                                                                </li>
+                                                                <% }); %>
+                                                        </ul>
+
+
+                                                        Serving Size:
+                                                        <%= food.servingSize %>
+                                                            <%= food.servingSizeUnit %>
+                                                                <br>
+
+
+                                                                Package Weight: <%= food.packageWeight %>
+                                                                    <br>
+
+                                                                    <button class="btn btn-primary" type="submit"
+                                                                        name="food.fdcId" value="food.fdcId">
+                                                                        Add to Cart
+                                                                    </button>
+                                                    </div>
+                                                    <div class="card-footer">
+                                                        <button class="btn btn-secondary" type="button"
+                                                            data-bs-toggle="collapse"
+                                                            data-bs-target="#nutrients-<%= food.fdcId %>"
+                                                            aria-expanded="false"
+                                                            aria-controls="nutrients-<%= food.fdcId %>">
+                                                            Nutrients:
+                                                        </button>
+
+                                                        <ul class="collapse" id="nutrients-<%=food.fdcId %>">
+                                                            <% food.foodNutrients.forEach((nutrient)=> { %>
+                                                                <li>
+                                                                    <%= nutrient.nutrientName %>: <%= nutrient.value %>
+                                                                            <%= nutrient.unitName %>,
+                                                                                <%= nutrient.percentDailyValue %>%
+                                                                                    daily
+                                                                                    value
+                                                                </li>
+                                                                <% }); %>
+                                                        </ul>
+                                                    </div>
+                                                    <br>
+                                                </div>
+                                            </div>
+                                        </article>
+                                        <% }); %>
+                                </div>
+
+
+                                <br>
+                                <div class="justify-content-center" id="results_nav">
+                                    <% if (currentPage> 1) { %>
+                                        <a class="btn btn-primary"
+                                            href="/results?query=<%= searchTerm %>&page=<%= currentPage - 1 %>">Previous</a>
+                                        <% } %>
+                                            <% if (currentPage < totalPages) { %>
+                                                <a class="btn btn-primary"
+                                                    href="/results?query=<%= searchTerm %>&page=<%= currentPage + 1 %>">Next</a>
+                                                <% } %>
+                                </div>
+                            </main>
+
+            </div>
+        </div>
+        <%- include('partials/footer.ejs') %>
 
     </body>
 

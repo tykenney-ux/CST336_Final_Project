@@ -380,7 +380,7 @@ main {
   font-weight: 700;
 }
 
-.profile-card > p {
+.profile-card>p {
   text-align: center;
   color: #6c757d;
 }
@@ -401,4 +401,14 @@ main {
   display: flex;
   gap: 12px;
   margin-top: 30px;
+}
+
+.results-grid {
+  columns: 3 18rem;
+  column-gap: 1.5rem;
+}
+
+.results-grid .card-wrapper {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
 }

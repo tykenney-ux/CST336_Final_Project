@@ -120,8 +120,11 @@ app.post("/login", async (req, res) => {
 });
 
 // Register page
-app.get("/register", (req, res) => {
-    res.render("register", { message: req.query.message });
+app.get("/register", async (req, res) => {
+    let sql = `SELECT *
+               FROM allergens`;
+    const [allergens] = await pool.query(sql);
+    res.render("register", { message: req.query.message, allergens });
 });
 
 // Register form
@@ -188,6 +191,10 @@ app.get('/results', async (req, res) => {
     }
     const data = await getFoodData(searchTerm, pageNum);
 
+    let sql = `SELECT *
+               FROM allergens`;
+    const [allergens] = await pool.query(sql);
+
     if (!data || !data.foods || data.foods.length === 0) {
         // return res.status(404).send("No results found.");
         const message = encodeURIComponent("No results found.");
@@ -199,7 +206,8 @@ app.get('/results', async (req, res) => {
         searchTerm,
         currentPage: data.currentPage,
         totalPages: data.totalPages,
-        totalHits: data.totalHits
+        totalHits: data.totalHits,
+        allergens
     });
 });
 // Temporary pages
