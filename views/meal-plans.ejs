@@ -19,7 +19,14 @@
                 <div class="meal-icon">🥗</div>
                 <h2>Healthy Start</h2>
                 <p>Simple and healthy meals for a balanced week.</p>
-                <button class="btn btn-success">View Plan</button>
+
+                <button
+                  type="button"
+                  class="btn btn-success view-plan-button"
+                  data-plan="healthy"
+                >
+                  View Plan
+                </button>
               </div>
             </div>
 
@@ -28,7 +35,14 @@
                 <div class="meal-icon">🍝</div>
                 <h2>Family Favorites</h2>
                 <p>Easy meals that the whole family can enjoy.</p>
-                <button class="btn btn-success">View Plan</button>
+
+                <button
+                  type="button"
+                  class="btn btn-success view-plan-button"
+                  data-plan="family"
+                >
+                  View Plan
+                </button>
               </div>
             </div>
 
@@ -37,14 +51,25 @@
                 <div class="meal-icon">⚡</div>
                 <h2>Quick Meals</h2>
                 <p>Fast recipes for busy days and busy people.</p>
-                <button class="btn btn-success">View Plan</button>
+
+                <button
+                  type="button"
+                  class="btn btn-success view-plan-button"
+                  data-plan="quick"
+                >
+                  View Plan
+                </button>
               </div>
             </div>
           </div>
+
+          <section id="plan-details" class="plan-details" hidden></section>
         </main>
       </div>
     </div>
 
     <%- include('partials/footer.ejs') %>
+
+    <script src="/js/meal-plans.js"></script>
   </body>
 </html>

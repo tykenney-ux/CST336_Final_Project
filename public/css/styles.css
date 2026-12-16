@@ -403,6 +403,32 @@ main {
   margin-top: 30px;
 }
 
+.logout-button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+}
+
+.plan-details {
+  max-width: 700px;
+  margin: 35px auto 0;
+  padding: 30px;
+  background-color: white;
+  border-left: 5px solid #198754;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.plan-details h2 {
+  color: #198754;
+}
+
+.plan-details li {
+  margin-bottom: 8px;
+}
+
 .results-grid {
   columns: 3 18rem;
   column-gap: 1.5rem;

@@ -1,5 +1,5 @@
 <%- include("partials/head", { title: "Home" }) %>
-
+  <body>
   <div class="container-fluid">
     <div class="row">
 
@@ -13,13 +13,11 @@
             <% } %>
               <h1 class="mb-4">Grocery Shopper Helper</h1>
 
-              <form action="/search" method="POST" class="mb-4">
+              <form id="search-form" action="/search" method="POST" class="mb-4">
                 <div class="input-group input-group-lg">
-                  <input type="search" name="query" class="form-control" placeholder="Search grocery items...">
-
-                  <button class="btn btn-primary" type="submit">
-                    Search
-                  </button>
+                  <input id="search-input" type="search" name="query" class="form-control"
+                    placeholder="Search grocery items..." required>
+                  <button class="btn btn-primary" type="submit">Search</button>
                 </div>
               </form>
 
@@ -36,9 +34,12 @@
                   <div class="card h-100 shadow-sm">
                     <div class="card-body">
                       <h2 class="card-title h4">Recent Searches</h2>
-                      <p class="card-text text-muted">
-                        No recent searches yet.
-                      </p>
+
+                      <ul id="recent-searches" class="list-group mb-3"></ul>
+
+                      <p id="no-searches" class="card-text text-muted">No recent searches yet.</p>
+                      <button id="clear-searches" type="button" class="btn btn-outline-danger btn-sm">Clear
+                        Searches</button>
                     </div>
                   </div>
                 </div>
@@ -81,8 +82,11 @@
                 </button>
               </div>
         </main>
-
     </div>
   </div>
-
   <%- include("partials/footer") %>
+
+  <script src="/js/recent-searches.js"></script>
+  </body>
+
+  

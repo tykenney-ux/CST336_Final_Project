@@ -29,6 +29,11 @@ app.use(
     })
 );
 
+app.use((req,res, next) => {
+    res.locals.currentUser = req.session.user || null;
+    next();
+})
+
 //setting up database connection pool
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
