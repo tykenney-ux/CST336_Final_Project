@@ -26,7 +26,22 @@
 
             <div class="profile-section">
               <h2>Your Allergies</h2>
-              <p><strong>Allergies:</strong> <%= user.allergies || "No allergies added yet." %></p>
+              <% if (selectedAllergens.length > 0) { %>
+                <ul class="list-unstyled">
+                  <% selectedAllergens.forEach((allergen) => { %>
+                    <li class="mb-2">
+                      <img
+                        src="/img/allergy_icons/<%= allergen.icon %>"
+                        alt=""
+                        width="32"
+                      >
+                      <%= allergen.name %>
+                    </li>
+                  <% }) %>
+                </ul>
+              <% } else { %>
+                <p>No allergies added yet.</p>
+              <% } %>
             </div>
 
             <div class="profile-section">

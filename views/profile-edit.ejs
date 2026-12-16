@@ -28,27 +28,30 @@
               <div class="profile-section">
                 <h2>Your Allergies</h2>
                 <%
-                  const profileAllergies = Array.isArray(user.allergies)
-                    ? user.allergies
-                    : (user.allergies || "").split(",");
                   const selectedAllergies = new Set(
-                    profileAllergies.map((allergy) => allergy.trim().toLowerCase())
+                    (user.allergies || "").split(",").map((allergenId) => allergenId.trim())
                   );
                 %>
-                <% allergyOptions.forEach((allergy) => { %>
+                <% allergens.forEach((allergen) => { %>
+                  <% const checkboxId = `allergen-${allergen.allergen_id}`; %>
                   <div class="form-check">
                     <input
                       type="checkbox"
                       name="allergies"
-                      value="<%= allergy %>"
+                      value="<%= allergen.allergen_id %>"
                       class="form-check-input"
-                      id="<%= allergy %>"
-                      <% if (selectedAllergies.has(allergy)) { %>checked<% } %>
+                      id="<%= checkboxId %>"
+                      <% if (selectedAllergies.has(String(allergen.allergen_id))) { %>checked<% } %>
                     >
 
-                    <label for="<%= allergy %>" class="form-check-label text-capitalize">
-                      <%= allergy %>
+                    <label for="<%= checkboxId %>" class="form-check-label text-capitalize">
+                      <%= allergen.name %>
                     </label>
+                    <img
+                      src="/img/allergy_icons/<%= allergen.icon %>"
+                      alt=""
+                      width="40"
+                    >
                   </div>
                 <% }) %>
               </div>

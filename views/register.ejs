@@ -45,10 +45,11 @@
 
                   <% allergens.forEach(allergy=> { %>
                     <div class="form-check">
+                      <% const checkboxId = `allergen-${allergy.allergen_id}`; %>
                       <input type="checkbox" name="allergies" value="<%= allergy.allergen_id %>"
-                        class="form-check-input" id="<%= allergy %>">
+                        class="form-check-input" id="<%= checkboxId %>">
 
-                      <label for="<%= allergy.name %>" class="form-check-label text-capitalize">
+                      <label for="<%= checkboxId %>" class="form-check-label text-capitalize">
                         <%= allergy.name %>
                       </label>
                       <img src="/img/allergy_icons/<%=allergy.icon%>" alt="<%=allergy.name %>" width="40">

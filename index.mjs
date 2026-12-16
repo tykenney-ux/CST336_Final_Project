@@ -8,7 +8,6 @@ import session from "express-session";
 
 
 const app = express();
-const PROFILE_ALLERGIES = ["peanuts", "milk", "eggs", "other"];
 
 app.set("view engine", "ejs");
 app.use(express.static("public"));
@@ -225,22 +224,40 @@ app.get("/shopping-list", isAuthenticated, (req, res) => {
     res.render("shopping-list");
 });
 
-app.get("/profile", isAuthenticated, (req, res) => {
+app.get("/profile", isAuthenticated, async (req, res) => {
+    const allergens = await getAllergens();
+    const selectedAllergenIds = new Set(
+        (req.session.user.allergies || "")
+            .split(",")
+            .map((allergenId) => allergenId.trim())
+            .filter(Boolean)
+    );
+    const selectedAllergens = allergens.filter(
+        (allergen) => selectedAllergenIds.has(String(allergen.allergen_id))
+    );
+
     res.render("profile", {
         user: req.session.user,
+        selectedAllergens,
         message: req.query.message
     });
 });
 
-app.get("/update-profile", isAuthenticated, (req, res) => {
+app.get("/update-profile", isAuthenticated, async (req, res) => {
+    const allergens = await getAllergens();
+
     res.render("profile-edit", {
         user: req.session.user,
-        allergyOptions: PROFILE_ALLERGIES,
+        allergens,
         message: req.query.message
     });
 });
 
 app.post("/profile", isAuthenticated, async (req, res) => {
+    const allergens = await getAllergens();
+    const validAllergenIds = new Set(
+        allergens.map((allergen) => String(allergen.allergen_id))
+    );
     const submittedAllergies = req.body.allergies;
     const additionalNotes = req.body.additional_notes;
     const newPassword = req.body.newPassword;
@@ -263,13 +280,13 @@ app.post("/profile", isAuthenticated, async (req, res) => {
                     ? additionalNotes
                     : req.session.user.additional_notes
             },
-            allergyOptions: PROFILE_ALLERGIES,
+            allergens,
             message
         }
     );
 
     if (selectedAllergies.some(
-        (allergy) => typeof allergy !== "string" || !PROFILE_ALLERGIES.includes(allergy)
+        (allergyId) => typeof allergyId !== "string" || !validAllergenIds.has(allergyId)
     )) {
         return renderProfileEditError("Invalid allergy selection.");
     }
@@ -282,8 +299,7 @@ app.post("/profile", isAuthenticated, async (req, res) => {
         return renderProfileEditError("Please enter a valid password.");
     }
 
-    const allergies = [...new Set(selectedAllergies)];
-    const allergiesText = allergies.join(", ");
+    const allergiesText = [...new Set(selectedAllergies)].join(", ");
     const shouldChangePassword = newPassword.length > 0 || confirmPassword.length > 0;
 
     if (shouldChangePassword && newPassword !== confirmPassword) {
@@ -395,6 +411,13 @@ async function updateUserProfile(userId, allergies, additionalNotes, passwordHas
         ? [allergies, additionalNotes, passwordHash, userId]
         : [allergies, additionalNotes, userId];
     await pool.query(sql, params);
+}
+
+async function getAllergens() {
+    const [allergens] = await pool.query(
+        "SELECT allergen_id, name, icon FROM allergens ORDER BY name"
+    );
+    return allergens;
 }
 
 // DB Test
