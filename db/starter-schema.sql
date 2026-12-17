@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS food_items (
 -- A user's search history
 CREATE TABLE IF NOT EXISTS search_history (
   search_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NULL,
   food_item_id BIGINT UNSIGNED NOT NULL,
   searched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (search_id),
@@ -120,8 +120,6 @@ CREATE TABLE IF NOT EXISTS meal_plan_items (
   meal_plan_item_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   meal_plan_id BIGINT UNSIGNED NOT NULL,
   food_item_id BIGINT UNSIGNED NOT NULL,
-  quantity DECIMAL(10,2) NOT NULL DEFAULT 1.00,
-  notes VARCHAR(255) NULL,
   added_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (meal_plan_item_id),
   UNIQUE KEY uq_meal_plan_food (meal_plan_id, food_item_id),
