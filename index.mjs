@@ -124,6 +124,7 @@ app.post("/login", async (req, res) => {
         }
 
         req.session.user = user;
+        req.session.userId = user.user_id;
         req.session.authenticated = true;
         const message = encodeURIComponent("Successfull log in.");
         res.redirect(`/?message=${message}`);
@@ -199,7 +200,9 @@ app.get('/search', (req, res) => {
 });
 
 app.get('/results', async (req, res) => {
-    let searchTerm = req.query.query?.trim();
+    const searchTerm = req.query.query?.trim();
+    const userId = req.session.user?.user_id;
+
     let pageNum = req.query.page || 1;
     if (!searchTerm) {
         const message = encodeURIComponent("Please enter a food.");
@@ -218,6 +221,11 @@ app.get('/results', async (req, res) => {
         return res.redirect(`/search?message=${message}`);
     }
 
+    let history_sql = `INSERT INTO search_history (user_id, search_name)
+               VALUES (?, ?)`;
+    let params = [userId, searchTerm];
+    const [result] = await pool.query(history_sql, params);
+
     res.render('results', {
         foods: data.foods,
         searchTerm,
@@ -228,7 +236,64 @@ app.get('/results', async (req, res) => {
     });
 });
 // Temporary pages
+app.get('/api/results/mealPlans', async (req, res) => {
+    const userId = req.session.user?.user_id;
 
+    if (!userId) {
+        return res.status(401).json({
+            error: "You must be logged in."
+        });
+    }
+
+    try {
+        const [rows] = await pool.query(
+            `SELECT
+                mp.meal_plan_id,
+                mp.name AS meal_plan_name,
+                mpi.meal_plan_item_id,
+                fi.food_item_id,
+                fi.name AS item_name
+             FROM meal_plans AS mp
+             LEFT JOIN meal_plan_items AS mpi
+                ON mpi.meal_plan_id = mp.meal_plan_id
+             LEFT JOIN food_items AS fi
+                ON fi.food_item_id = mpi.food_item_id
+             WHERE mp.user_id = ?
+             ORDER BY mp.name, fi.name`,
+            [userId]
+        );
+
+        const mealPlans = {};
+
+        for (const row of rows) {
+            if (!mealPlans[row.meal_plan_id]) {
+                mealPlans[row.meal_plan_id] = {
+                    meal_plan_id: row.meal_plan_id,
+                    name: row.meal_plan_name,
+                    items: []
+                };
+            }
+
+            if (row.meal_plan_item_id) {
+                mealPlans[row.meal_plan_id].items.push({
+                    meal_plan_item_id: row.meal_plan_item_id,
+                    food_item_id: row.food_item_id,
+                    name: row.item_name
+                });
+            }
+        }
+
+        res.json({
+            mealPlans: Object.values(mealPlans)
+        });
+    } catch (error) {
+        console.error("Meal plan API error:", error);
+        res.status(500).json({
+            error: "Unable to retrieve meal plans."
+        });
+    }
+
+});
 app.get("/meal-plans", isAuthenticated, (req, res) => {
     res.render("meal-plans");
 });
