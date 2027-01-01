@@ -89,7 +89,8 @@ CREATE TABLE IF NOT EXISTS food_items (
 CREATE TABLE IF NOT EXISTS search_history (
   search_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NULL,
-  food_item_id BIGINT UNSIGNED NOT NULL,
+  food_item_id BIGINT UNSIGNED NULL,
+  search_name VARCHAR(255) NULL,
   searched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (search_id),
   KEY idx_search_user_date (user_id, searched_at),
